@@ -1,0 +1,4 @@
+.env*
+orchestration/logs/
+orchestration/config/
+jobs/load/certs/

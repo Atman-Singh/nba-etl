@@ -1,0 +1,3 @@
+pyarrow
+psycopg[binary]
+python-dotenv

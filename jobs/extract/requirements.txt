@@ -1,0 +1,5 @@
+httpx
+asyncio
+tzdata
+python-dotenv
+boto3
