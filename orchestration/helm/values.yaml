@@ -1,0 +1,47 @@
+airflowVersion: "3.4.1"
+defaultAirflowTag: "3.4.1"
+
+executor: KubernetesExecutor
+
+postgresql:
+  enabled: false
+
+data:
+  metadataSecretName: airflow-metadata
+
+dags:
+  persistence:
+    enabled: false
+
+  gitSync:
+    enabled: true
+    repo: https://github.com/Atman-Singh/nba-etl.git
+    branch: main
+    ref: main 
+    subPath: orchestration/dags
+    period: 30s
+
+config:
+  core:
+    load_examples: "False"
+    dags_are_paused_at_creation: "True"
+
+logs:
+  persistence:
+    enabled: false
+
+triggerer:
+  enabled: false
+
+createUserJob:
+  enabled: false
+
+volumes:
+  - name: rds-ca
+    configMap:
+      name: rds-ca
+
+volumeMounts:
+  - name: rds-ca
+    mountPath: /opt/airflow/certs
+    readOnly: true

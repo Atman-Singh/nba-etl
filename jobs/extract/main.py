@@ -1,12 +1,12 @@
 import asyncio
-from endpoints import Endpoints
-from client import Client
 import argparse
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from jobs.daily import extract_daily
-from jobs.historical import extract_historical
+from jobs.daily_box_scores import extract_daily_box_scores
+from jobs.daily_players import extract_players
+from jobs.historical_box_scores import extract_historical_box_scores
+from jobs.historical_players import extract_historical_players
 
 from storage import Storage
 
@@ -20,6 +20,7 @@ async def main():
 
     parser.add_argument("--start-date", required=True)
     parser.add_argument("--end-date")
+    parser.add_argument("--players", action="store_true")
 
     args = parser.parse_args()
 
@@ -38,12 +39,34 @@ async def main():
     except ValueError as e:
         parser.error(f"Invalid date: {e}")
 
+    if args.players:
+        if args.end_date:
+            players = await extract_historical_players(args.start_date, args.end_date)
+            Storage(os.environ["S3_BUCKET"]).upload_json_to_s3(
+                f"raw/players/history/{args.start_date}-{args.end_date}/snapshot.json",
+                players,
+            )
+            print(f"Extracted {len(players)} historical player profiles")
+            return
+
+        today = datetime.now(ZoneInfo("America/New_York")).strftime(os.environ["DATE_FORMAT"])
+        if args.start_date != today:
+            parser.error("Player extraction without an end date requires today's Eastern date.")
+
+        players = await extract_players()
+        Storage(os.environ["S3_BUCKET"]).upload_json_to_s3(
+            f"raw/players/date={today}/snapshot.json",
+            players,
+        )
+        print(f"Extracted {len(players)} player profiles for {today}")
+        return
+
     box_scores = []
     
     if not args.end_date:
-        box_scores = await extract_daily(args.start_date)
+        box_scores = await extract_daily_box_scores(args.start_date)
     else:
-        box_scores = await extract_historical(args.start_date, args.end_date)
+        box_scores = await extract_historical_box_scores(args.start_date, args.end_date)
 
     storage = Storage(os.environ["S3_BUCKET"])
     for box_score in box_scores:

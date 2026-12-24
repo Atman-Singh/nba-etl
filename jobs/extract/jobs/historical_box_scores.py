@@ -1,11 +1,10 @@
-from datetime import datetime, timedelta
 from endpoints import Endpoints
 from client import Client
-import os
+from jobs.utils.date_range import get_dates
 from dotenv import load_dotenv
 import asyncio
 
-async def extract_historical(start_date:str, end_date:str):
+async def extract_historical_box_scores(start_date:str, end_date:str):
 
     load_dotenv()
 
@@ -45,17 +44,3 @@ async def extract_historical(start_date:str, end_date:str):
         return box_scores
     finally:
         await client.close()
-
-def get_dates(start_date: str, end_date: str) -> list[str]:
-    date_format = os.environ["DATE_FORMAT"]
-
-    current = datetime.strptime(start_date, date_format)
-    end = datetime.strptime(end_date, date_format)
-
-    dates = []
-
-    while current <= end:
-        dates.append(current.strftime(date_format))
-        current += timedelta(days=1)
-
-    return dates

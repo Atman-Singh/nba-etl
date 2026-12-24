@@ -1,3 +1,5 @@
 pyarrow
 psycopg[binary]
 python-dotenv
+boto3
+tzdata

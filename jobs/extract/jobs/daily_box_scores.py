@@ -4,7 +4,7 @@ from datetime import date
 import asyncio
 
 # returns raw json from ESPN API representing every game played today and their box scores
-async def extract_daily(start_date: str):
+async def extract_daily_box_scores(start_date: str):
 
     try:
         client = Client()
@@ -29,5 +29,3 @@ async def extract_daily(start_date: str):
         return box_scores
     finally:
         await client.close()
-
-        

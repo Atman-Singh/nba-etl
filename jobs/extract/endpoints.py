@@ -19,4 +19,10 @@ class Endpoints:
     def player(cls, player_id:str):
         return f"{cls.CORE_BASE_URL}/athletes/{player_id}"
 
-    
+    @classmethod
+    def teams(cls):
+        return f"{cls.BASE_URL}/teams"
+
+    @classmethod
+    def roster(cls, team_id: str):
+        return f"{cls.BASE_URL}/teams/{team_id}/roster"
