@@ -4,7 +4,7 @@ from kubernetes.client import models as k8s
 from airflow.providers.cncf.kubernetes.secret import Secret
 
 with DAG (
-    dag_id="historical_box_score_etl",
+    dag_id="historical_box_score_etl_kubernetes",
     schedule=None,
     catchup=False,
     max_active_runs=1,
