@@ -25,6 +25,10 @@ config:
   core:
     load_examples: "False"
     dags_are_paused_at_creation: "True"
+  logging:
+    remote_logging: "True"
+    remote_base_log_folder: "s3://nba-data-846252102365-us-east-1-an/logs/airflow"
+    remote_log_conn_id: "aws_default"
 
 logs:
   persistence:
@@ -45,3 +49,20 @@ volumeMounts:
   - name: rds-ca
     mountPath: /opt/airflow/certs
     readOnly: true
+  
+workers:
+  kubernetes:
+    serviceAccount:
+      create: true
+      name: airflow-k8s-worker
+
+apiServer:
+  serviceAccount:
+    create: true
+    name: airflow-api-server
+
+env:
+  - name: AIRFLOW_CONN_AWS_DEFAULT
+    value: "aws://"
+  - name: AWS_DEFAULT_REGION
+    value: "us-east-1"
